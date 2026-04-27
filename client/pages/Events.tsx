@@ -1,54 +1,27 @@
 import Layout from "@/components/layout/Layout";
 import { useEffect, useState } from "react";
-import { UserContext } from "@shared/api";
-import { detectContext } from "@/lib/recommender";
+import { Place, UserContext } from "@shared/api";
+import { detectContext, getRecommendations } from "@/lib/recommender";
 import { Calendar, MapPin, Users, Ticket, ArrowRight } from "lucide-react";
-
-const MOCK_EVENTS = [
-  {
-    id: "e1",
-    title: "Sunrise Yoga & Meditation",
-    type: "workshop",
-    date: "Tomorrow, 6:30 AM",
-    location: "Central Park Terrace",
-    attendees: 42,
-    price: "Free",
-    image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=800",
-    description: "Start your day with clarity. Open for all levels."
-  },
-  {
-    id: "e2",
-    title: "Community Marathon",
-    type: "marathon",
-    date: "Next Sunday, 8:00 AM",
-    location: "Downtown Circuit",
-    attendees: 1250,
-    price: "$25",
-    image: "https://images.unsplash.com/photo-1452626012306-97297611f0f5?auto=format&fit=crop&q=80&w=800",
-    description: "Annual charity run through the heart of the city."
-  },
-  {
-    id: "e3",
-    title: "Pottery & Wine Night",
-    type: "workshop",
-    date: "Friday, 7:00 PM",
-    location: "Clay Studio 42",
-    attendees: 12,
-    price: "$45",
-    image: "https://images.unsplash.com/photo-1565191999001-551c187427bb?auto=format&fit=crop&q=80&w=800",
-    description: "Create your own masterpiece while enjoying local wines."
-  }
-];
 
 export default function Events() {
   const [context, setContext] = useState<UserContext | undefined>();
+  const [events, setEvents] = useState<Place[]>([]);
 
   useEffect(() => {
     async function init() {
       const detectedContext = await detectContext();
       setContext(detectedContext);
+      const live = await getRecommendations(detectedContext, {
+        categories: ["event"],
+        cuisines: [],
+        costMax: 4,
+        womenMode: false,
+        history: [],
+      });
+      setEvents(live.filter((item) => item.category === "event"));
     }
-    init();
+    void init();
   }, []);
 
   return (
@@ -65,34 +38,34 @@ export default function Events() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {MOCK_EVENTS.map(event => (
+          {events.map((event) => (
             <div key={event.id} className="group bg-card border rounded-[2rem] overflow-hidden hover:shadow-xl transition-all duration-300">
               <div className="relative h-64 overflow-hidden">
-                <img src={event.image} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img src={event.imageUrl} alt={event.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-md px-4 py-2 rounded-2xl border font-bold text-sm shadow-lg">
-                  {event.date}
+                  Near you ({event.distance})
                 </div>
               </div>
               <div className="p-8">
                 <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest mb-3">
                    <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                   {event.type}
+                   Live event venue
                 </div>
-                <h3 className="text-2xl font-bold mb-4 group-hover:text-primary transition-colors">{event.title}</h3>
-                <p className="text-muted-foreground mb-6 leading-relaxed">{event.description}</p>
+                <h3 className="text-2xl font-bold mb-4 group-hover:text-primary transition-colors">{event.name}</h3>
+                <p className="text-muted-foreground mb-6 leading-relaxed">{event.explanation}</p>
                 
                 <div className="flex flex-wrap gap-6 mb-8 text-sm font-medium text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <MapPin size={18} className="text-primary" />
-                    {event.location}
+                    {context?.location.name ?? "Current city"}
                   </div>
                   <div className="flex items-center gap-2">
                     <Users size={18} className="text-primary" />
-                    {event.attendees} Attending
+                    {event.reviewsCount} community signals
                   </div>
                   <div className="flex items-center gap-2">
                     <Ticket size={18} className="text-primary" />
-                    {event.price}
+                    {"$".repeat(event.costLevel)}
                   </div>
                 </div>
 

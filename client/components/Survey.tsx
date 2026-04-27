@@ -11,14 +11,24 @@ const CATEGORIES = [
   { id: "restaurant", label: "Dining", description: "Food, bistros, and eateries" },
   { id: "cafe", label: "Cafes", description: "Coffee shops and workspaces" },
   { id: "bar", label: "Nightlife", description: "Bars, clubs, and lounges" },
-  { id: "park", label: "Nature", description: "Parks and outdoor spaces" },
+  { id: "nature", label: "Nature", description: "Parks and outdoor spaces" },
   { id: "event", label: "Events", description: "Workshops, marathons, etc." },
+];
+
+const MOODS: Array<{ id: NonNullable<UserPreferences["mood"]>; label: string }> = [
+  { id: "chill", label: "Chill" },
+  { id: "social", label: "Social" },
+  { id: "romantic", label: "Romantic" },
+  { id: "adventurous", label: "Adventurous" },
+  { id: "work", label: "Work Focus" },
+  { id: "family", label: "Family Time" },
 ];
 
 export default function Survey({ onComplete }: SurveyProps) {
   const [step, setStep] = useState(1);
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
   const [maxCost, setMaxCost] = useState(4);
+  const [selectedMood, setSelectedMood] = useState<NonNullable<UserPreferences["mood"]>>("chill");
 
   const handleToggleCat = (id: string) => {
     setSelectedCats(prev => 
@@ -32,6 +42,7 @@ export default function Survey({ onComplete }: SurveyProps) {
       cuisines: [],
       costMax: maxCost,
       womenMode: false,
+      mood: selectedMood,
       history: [],
     });
   };
@@ -76,6 +87,26 @@ export default function Survey({ onComplete }: SurveyProps) {
                     </span>
                   </button>
                 ))}
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Current mood</p>
+                <div className="flex flex-wrap gap-2">
+                  {MOODS.map((mood) => (
+                    <button
+                      key={mood.id}
+                      onClick={() => setSelectedMood(mood.id)}
+                      className={cn(
+                        "px-4 py-2 rounded-xl border text-sm font-semibold transition-all",
+                        selectedMood === mood.id
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-background border-border hover:border-primary/60",
+                      )}
+                    >
+                      {mood.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <button

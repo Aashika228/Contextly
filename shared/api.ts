@@ -7,22 +7,31 @@
 /**
  * Example response type for /api/demo
  */
+export interface DemoResponse {
+  message: string;
+}
+
 export interface Place {
   id: string;
   name: string;
-  category: "restaurant" | "cafe" | "park" | "bar" | "mall" | "event";
+  category: "restaurant" | "cafe" | "park" | "bar" | "mall" | "event" | "gigs" | "nature";
   rating: number;
   reviewsCount: number;
   safetyScore: number; // 1-10
   costLevel: 1 | 2 | 3 | 4; // $ to $$$$
   distance: string; // "0.5km"
+  distanceKm?: number;
+  lat?: number;
+  lng?: number;
   tags: string[];
   cuisines?: string[];
   imageUrl: string;
   explanation: string; // ML generated explanation
   isSafeForWomen: boolean;
+  safetyFactors?: string[];
   isPinned?: boolean;
   events?: Event[];
+  source?: "osm" | "google" | "hybrid";
 }
 
 export interface Event {
@@ -38,6 +47,7 @@ export interface UserContext {
     lat: number;
     lng: number;
     name: string;
+    source?: "gps" | "ip" | "default";
   };
   time: string;
   weather: string;
@@ -49,10 +59,21 @@ export interface UserPreferences {
   cuisines: string[];
   costMax: number;
   womenMode: boolean;
+  mood?: "chill" | "social" | "romantic" | "adventurous" | "work" | "family" | "party";
   history: string[]; // place IDs
 }
 
 export interface RecommendationResponse {
   places: Place[];
   context: UserContext;
+}
+
+export interface RecommendationQuery {
+  lat: number;
+  lng: number;
+  categories: string[];
+  costMax: number;
+  womenMode: boolean;
+  cuisines?: string[];
+  mood?: UserPreferences["mood"];
 }

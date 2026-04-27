@@ -15,7 +15,7 @@ export default function Pinned() {
     async function init() {
       const detectedContext = await detectContext();
       setContext(detectedContext);
-      const all = getRecommendations(detectedContext, {
+      const all = await getRecommendations(detectedContext, {
         categories: [],
         cuisines: [],
         costMax: 4,
@@ -25,7 +25,7 @@ export default function Pinned() {
       // For demo, we'll mark a few as pinned
       setPinnedPlaces(all.slice(0, 2).map(p => ({ ...p, isPinned: true })));
     }
-    init();
+    void init();
   }, []);
 
   return (

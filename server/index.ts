@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
+import { handleContext, handleRecommendations, handleGeocode } from "./routes/recommendations";
 
 export function createServer() {
   const app = express();
@@ -18,6 +19,9 @@ export function createServer() {
   });
 
   app.get("/api/demo", handleDemo);
+  app.get("/api/context", handleContext);
+  app.get("/api/geocode", handleGeocode);
+  app.post("/api/recommendations", handleRecommendations);
 
   return app;
 }

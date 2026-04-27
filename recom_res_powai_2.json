@@ -1,0 +1,687 @@
+{
+    "places":  [
+                   {
+                       "id":  "osm-node-6810831553",
+                       "name":  "Suzette Cafe",
+                       "category":  "cafe",
+                       "rating":  4.9,
+                       "reviewsCount":  819,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.3km",
+                       "distanceKm":  0.3,
+                       "lat":  19.1170593,
+                       "lng":  72.9095683,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1497933321027-9448375385d8?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Suzette Cafe is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6233043687",
+                       "name":  "Starbucks",
+                       "category":  "cafe",
+                       "rating":  4.9,
+                       "reviewsCount":  664,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.4km",
+                       "distanceKm":  0.38,
+                       "lat":  19.1162145,
+                       "lng":  72.9097617,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "coffee_shop"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Starbucks is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6810831551",
+                       "name":  "Poetry - By Love and Cheescake",
+                       "category":  "cafe",
+                       "rating":  4.9,
+                       "reviewsCount":  660,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.4km",
+                       "distanceKm":  0.38,
+                       "lat":  19.1157038,
+                       "lng":  72.9090406,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Poetry - By Love and Cheescake is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6805332886",
+                       "name":  "Theobroma",
+                       "category":  "cafe",
+                       "rating":  4.9,
+                       "reviewsCount":  659,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.4km",
+                       "distanceKm":  0.38,
+                       "lat":  19.1156584,
+                       "lng":  72.9089578,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Theobroma is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6805394485",
+                       "name":  "Chaayos",
+                       "category":  "cafe",
+                       "rating":  4.9,
+                       "reviewsCount":  648,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.4km",
+                       "distanceKm":  0.39,
+                       "lat":  19.1155043,
+                       "lng":  72.9087633,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "tea"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1497933321027-9448375385d8?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Chaayos is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6802082688",
+                       "name":  "China Valley",
+                       "category":  "restaurant",
+                       "rating":  4.9,
+                       "reviewsCount":  1180,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.1km",
+                       "distanceKm":  0.11,
+                       "lat":  19.118035,
+                       "lng":  72.9065575,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "chinese"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1550966843-96020bb50cbf?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "China Valley is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6802082689",
+                       "name":  "Utsav Restaurant",
+                       "category":  "restaurant",
+                       "rating":  4.9,
+                       "reviewsCount":  1180,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.1km",
+                       "distanceKm":  0.11,
+                       "lat":  19.1183331,
+                       "lng":  72.9063902,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Utsav Restaurant is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-4761353922",
+                       "name":  "Mirchi \u0026 Mime",
+                       "category":  "restaurant",
+                       "rating":  4.9,
+                       "reviewsCount":  1180,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.1km",
+                       "distanceKm":  0.12,
+                       "lat":  19.1198364,
+                       "lng":  72.9073207,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Mirchi \u0026 Mime is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6810831554",
+                       "name":  "Harry\u0027s Bar and Cafe",
+                       "category":  "bar",
+                       "rating":  4.9,
+                       "reviewsCount":  768,
+                       "safetyScore":  6.3,
+                       "safetyFactors":  [
+                                             "Public visibility",
+                                             "Late night crowd"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.3km",
+                       "distanceKm":  0.32,
+                       "lat":  19.1169366,
+                       "lng":  72.9097379,
+                       "tags":  [
+                                    "bar",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1436018626274-89acd1d6ec9d?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Harry\u0027s Bar and Cafe is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  false,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6805301587",
+                       "name":  "Aromas",
+                       "category":  "restaurant",
+                       "rating":  4.9,
+                       "reviewsCount":  743,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.3km",
+                       "distanceKm":  0.33,
+                       "lat":  19.116857,
+                       "lng":  72.9098143,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "coffee_shop",
+                                        "sandwich",
+                                        "fish_and_chips",
+                                        "burger"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Aromas is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6810831552",
+                       "name":  "Sigree Global Grill",
+                       "category":  "restaurant",
+                       "rating":  4.9,
+                       "reviewsCount":  741,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.3km",
+                       "distanceKm":  0.33,
+                       "lat":  19.1164632,
+                       "lng":  72.9094298,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "italian",
+                                        "asian",
+                                        "grill",
+                                        "bistro"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Sigree Global Grill is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6233043686",
+                       "name":  "PizzaExpress",
+                       "category":  "restaurant",
+                       "rating":  4.9,
+                       "reviewsCount":  732,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.3km",
+                       "distanceKm":  0.34,
+                       "lat":  19.1163411,
+                       "lng":  72.9093398,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "pizza"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "PizzaExpress is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6795446404",
+                       "name":  "Chili\u0027s",
+                       "category":  "restaurant",
+                       "rating":  4.9,
+                       "reviewsCount":  728,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.3km",
+                       "distanceKm":  0.34,
+                       "lat":  19.1163867,
+                       "lng":  72.9094309,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "tex-mex"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Chili\u0027s is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6804290542",
+                       "name":  "A one juice",
+                       "category":  "cafe",
+                       "rating":  4.7,
+                       "reviewsCount":  220,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "1.6km",
+                       "distanceKm":  1.57,
+                       "lat":  19.1273764,
+                       "lng":  72.9192072,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1497933321027-9448375385d8?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "A one juice is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6801919208",
+                       "name":  "Anna Juice Centre",
+                       "category":  "cafe",
+                       "rating":  4.7,
+                       "reviewsCount":  219,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "1.6km",
+                       "distanceKm":  1.59,
+                       "lat":  19.1275148,
+                       "lng":  72.9192427,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1497933321027-9448375385d8?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Anna Juice Centre is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6801919210",
+                       "name":  "Tiwari Tea Stall",
+                       "category":  "cafe",
+                       "rating":  4.7,
+                       "reviewsCount":  218,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "1.6km",
+                       "distanceKm":  1.59,
+                       "lat":  19.1275446,
+                       "lng":  72.9192498,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Tiwari Tea Stall is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-5107315433",
+                       "name":  "Civil Café",
+                       "category":  "cafe",
+                       "rating":  4.7,
+                       "reviewsCount":  201,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "1.8km",
+                       "distanceKm":  1.82,
+                       "lat":  19.1327151,
+                       "lng":  72.9163013,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1497933321027-9448375385d8?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Civil Café is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6810831559",
+                       "name":  "Hoppipola",
+                       "category":  "bar",
+                       "rating":  4.9,
+                       "reviewsCount":  618,
+                       "safetyScore":  6.3,
+                       "safetyFactors":  [
+                                             "Public visibility",
+                                             "Late night crowd"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.4km",
+                       "distanceKm":  0.41,
+                       "lat":  19.1190899,
+                       "lng":  72.9112222,
+                       "tags":  [
+                                    "bar",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Hoppipola is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  false,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-5878271913",
+                       "name":  "H3 canteen",
+                       "category":  "cafe",
+                       "rating":  4.7,
+                       "reviewsCount":  190,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "2.0km",
+                       "distanceKm":  2.01,
+                       "lat":  19.1363856,
+                       "lng":  72.911287,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "H3 canteen is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-6810831555",
+                       "name":  "Parabola Restaurant",
+                       "category":  "restaurant",
+                       "rating":  4.8,
+                       "reviewsCount":  567,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.5km",
+                       "distanceKm":  0.45,
+                       "lat":  19.1185114,
+                       "lng":  72.9116437,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Parabola Restaurant is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-4326830390",
+                       "name":  "Cafe Coffee Day",
+                       "category":  "cafe",
+                       "rating":  4.5,
+                       "reviewsCount":  155,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "2.9km",
+                       "distanceKm":  2.92,
+                       "lat":  19.1072105,
+                       "lng":  72.8823702,
+                       "tags":  [
+                                    "cafe",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "coffee_shop"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Cafe Coffee Day is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-1855761135",
+                       "name":  "Pizza Hut",
+                       "category":  "restaurant",
+                       "rating":  4.8,
+                       "reviewsCount":  368,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.8km",
+                       "distanceKm":  0.77,
+                       "lat":  19.1235847,
+                       "lng":  72.912496,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "cuisines":  [
+                                        "pizza"
+                                    ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Pizza Hut is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-3602878832",
+                       "name":  "BREEZE RESTAURANT",
+                       "category":  "restaurant",
+                       "rating":  4.8,
+                       "reviewsCount":  366,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.8km",
+                       "distanceKm":  0.77,
+                       "lat":  19.1119266,
+                       "lng":  72.9087755,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "BREEZE RESTAURANT is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   },
+                   {
+                       "id":  "osm-node-1855761130",
+                       "name":  "Mantra",
+                       "category":  "restaurant",
+                       "rating":  4.8,
+                       "reviewsCount":  346,
+                       "safetyScore":  7.5,
+                       "safetyFactors":  [
+                                             "Public visibility"
+                                         ],
+                       "costLevel":  2,
+                       "distance":  "0.8km",
+                       "distanceKm":  0.83,
+                       "lat":  19.123761,
+                       "lng":  72.9131305,
+                       "tags":  [
+                                    "restaurant",
+                                    "chill",
+                                    "nearby",
+                                    "trending",
+                                    "osm live"
+                                ],
+                       "imageUrl":  "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format\u0026fit=crop\u0026q=80\u0026w=1200",
+                       "explanation":  "Mantra is nearby and ranked by live location proximity, budget fit, and safety weighting.",
+                       "isSafeForWomen":  true,
+                       "source":  "osm"
+                   }
+               ]
+}

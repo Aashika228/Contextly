@@ -1,8 +1,7 @@
 import { Place } from "@shared/api";
-import { Star, MapPin, Shield, ThumbsUp, ThumbsDown, Heart, Info, Calendar } from "lucide-react";
+import { Star, MapPin, Shield, ThumbsUp, ThumbsDown, Heart, Info, Calendar, Music, Trees, Mountain } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { useTheme } from "@/context/ThemeContext";
 
 interface PlaceCardProps {
   place: Place;
@@ -12,14 +11,14 @@ interface PlaceCardProps {
 }
 
 export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: PlaceCardProps) {
-  const { womenMode } = useTheme();
   const [isLiked, setIsLiked] = useState<boolean | null>(null);
   const [isPinned, setIsPinned] = useState(place.isPinned);
-  const [safetyFeedbackEnabled, setSafetyFeedbackEnabled] = useState(false);
+  const positiveFeedbackCount = (place as Place & { positiveFeedbackCount?: number }).positiveFeedbackCount ?? 0;
+  const negativeFeedbackCount = (place as Place & { negativeFeedbackCount?: number }).negativeFeedbackCount ?? 0;
 
   const handleFeedback = (type: 'like' | 'dislike') => {
     setIsLiked(type === 'like');
-    onFeedback(place.id, type, safetyFeedbackEnabled && womenMode);
+    onFeedback(place.id, type, false);
   };
 
   const handlePin = () => {
@@ -28,7 +27,7 @@ export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: P
   };
 
   return (
-    <div className="group bg-card border rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+    <div className="group bg-card/40 backdrop-blur-md border border-white/20 rounded-[2rem] overflow-hidden hover:shadow-2xl transition-all duration-500 flex flex-col h-full hover:-translate-y-1">
       <div className="relative h-48 overflow-hidden">
         <img
           src={place.imageUrl}
@@ -43,17 +42,35 @@ export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: P
             </div>
           )}
           {place.category === 'event' && (
-            <div className="bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-lg">
+            <div className="bg-amber-500/90 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-lg">
               <Calendar size={12} />
               Featured Event
+            </div>
+          )}
+          {place.category === 'gigs' && (
+            <div className="bg-indigo-600/90 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-lg">
+              <Music size={12} />
+              Live Gig
+            </div>
+          )}
+          {place.category === 'nature' && (
+            <div className="bg-emerald-600/90 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-lg">
+              <Trees size={12} />
+              Nature Activity
+            </div>
+          )}
+          {place.category === 'nature' && (
+            <div className="bg-green-600/90 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-lg">
+              <Mountain size={12} />
+              Park & Outdoors
             </div>
           )}
         </div>
         <button
           onClick={handlePin}
           className={cn(
-            "absolute top-4 right-4 p-2 rounded-full backdrop-blur-md transition-all",
-            isPinned ? "bg-red-500 text-white" : "bg-black/20 text-white hover:bg-black/40"
+            "absolute top-4 right-4 p-2.5 rounded-full backdrop-blur-xl transition-all duration-300",
+            isPinned ? "bg-red-500 text-white shadow-lg shadow-red-500/40 scale-110" : "bg-black/20 text-white hover:bg-black/40"
           )}
         >
           <Heart size={18} fill={isPinned ? "currentColor" : "none"} />
@@ -84,10 +101,10 @@ export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: P
           </div>
         </div>
 
-        <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 mb-4 relative overflow-hidden group/info">
-          <div className="flex gap-2 text-xs text-primary/80 font-medium leading-relaxed">
+        <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 mb-4 relative overflow-hidden group/info glass-morphism">
+          <div className="flex gap-2 text-xs text-primary font-semibold leading-relaxed">
             <Info size={14} className="shrink-0 mt-0.5" />
-            <p>{place.explanation}</p>
+            <p className="z-10">{place.explanation}</p>
           </div>
         </div>
 
@@ -100,17 +117,35 @@ export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: P
         </div>
 
         <div className="mt-auto flex flex-col gap-3 border-t pt-4">
-          {womenMode && (
-            <label className="flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold text-muted-foreground">
-              <span>Use feedback for women's safety</span>
-              <input
-                type="checkbox"
-                checked={safetyFeedbackEnabled}
-                onChange={(e) => setSafetyFeedbackEnabled(e.target.checked)}
-                className="h-4 w-4 accent-[hsl(var(--women))]"
-              />
-            </label>
-          )}
+          <div className="rounded-xl border px-3 py-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+              <span>Women safety score: {place.safetyScore}/10</span>
+              <span>{positiveFeedbackCount} safe · {negativeFeedbackCount} unsafe</span>
+            </div>
+            {place.safetyFactors && place.safetyFactors.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {place.safetyFactors.slice(0, 3).map(f => (
+                  <span key={f} className="text-[9px] bg-women/10 text-women px-1.5 py-0.5 rounded-md border border-women/20">
+                    {f}
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="mt-2 flex gap-2">
+              <button
+                onClick={() => onFeedback(place.id, "like", true)}
+                className="flex-1 rounded-lg border bg-women/10 px-3 py-1.5 text-xs font-bold text-women hover:bg-women/20"
+              >
+                Mark Safe
+              </button>
+              <button
+                onClick={() => onFeedback(place.id, "dislike", true)}
+                className="flex-1 rounded-lg border bg-destructive/10 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/20"
+              >
+                Mark Unsafe
+              </button>
+            </div>
+          </div>
           <div className="flex items-center justify-between gap-3">
           <div className="flex gap-2">
             <button

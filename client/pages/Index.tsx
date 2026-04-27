@@ -19,11 +19,46 @@ const CATEGORIES = [
   { id: "restaurant", label: "Dining" },
   { id: "cafe", label: "Cafes" },
   { id: "bar", label: "Nightlife" },
-  { id: "park", label: "Nature" },
+  { id: "gigs", label: "Gigs" },
   { id: "event", label: "Events" },
+  { id: "nature", label: "Nature" },
 ];
 
+const MOODS = [
+  { id: "chill", label: "Chill", icon: "🍦" },
+  { id: "social", label: "Social", icon: "🤝" },
+  { id: "romantic", label: "Romantic", icon: "✨" },
+  { id: "party", label: "Party", icon: "🎸" },
+  { id: "work", label: "Work", icon: "💻" },
+  { id: "adventurous", label: "Explore", icon: "🏔️" },
+] as const;
+
 const COST_LEVELS = [1, 2, 3, 4];
+
+function locationSourceLabel(source?: UserContext["location"]["source"]) {
+  if (source === "gps") return "GPS";
+  if (source === "ip") return "Approximate (IP)";
+  return "Default";
+}
+
+function applyUserFilters(places: Place[], prefs: UserPreferences, searchQuery: string): Place[] {
+  return places.filter((place) => {
+    if (prefs.categories.length > 0 && !prefs.categories.includes(place.category)) return false;
+    if (place.costLevel > prefs.costMax) return false;
+    if (prefs.womenMode && !place.isSafeForWomen) return false;
+    if (!searchQuery) return true;
+    const haystack = [
+      place.name,
+      place.category,
+      place.explanation,
+      ...(place.tags || []),
+      ...(place.cuisines || []),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(searchQuery);
+  });
+}
 
 export default function Index() {
   const navigate = useNavigate();
@@ -35,7 +70,8 @@ export default function Index() {
   const [recommendations, setRecommendations] = useState<Place[]>([]);
   const [showSurvey, setShowSurvey] = useState(true);
   const [preferences, setPreferences] = useState<UserPreferences>({
-    categories: [],
+    categories: (searchParams.get("categories")?.split(",") || [])
+      .map(c => c === "park" ? "nature" : c) as Place["category"][],
     cuisines: [],
     costMax: 4,
     womenMode: false,
@@ -49,31 +85,27 @@ export default function Index() {
     totalSafetyFeedback: 0,
   });
 
-  const recalculateRecommendations = (detectedContext: UserContext, nextPreferences: UserPreferences) => {
-    const nextRecommendations = getRecommendations(detectedContext, nextPreferences);
-    const filteredRecommendations = searchQuery
-      ? nextRecommendations.filter((place) => {
-          const haystack = [
-            place.name,
-            place.category,
-            place.explanation,
-            ...(place.tags || []),
-            ...(place.cuisines || []),
-          ]
-            .join(" ")
-            .toLowerCase();
-          return haystack.includes(searchQuery);
-        })
-      : nextRecommendations;
-    setRecommendations(filteredRecommendations);
-    setWomenSafetyDashboard(getWomenSafetyDashboard(filteredRecommendations));
+  const recalculateRecommendations = async (detectedContext: UserContext, nextPreferences: UserPreferences) => {
+    try {
+      const nextRecommendations = await getRecommendations(detectedContext, nextPreferences);
+      const filteredRecommendations = applyUserFilters(nextRecommendations, nextPreferences, searchQuery);
+      setRecommendations(filteredRecommendations);
+      setWomenSafetyDashboard(getWomenSafetyDashboard(filteredRecommendations));
+    } catch (error) {
+      setRecommendations([]);
+      setWomenSafetyDashboard(getWomenSafetyDashboard([]));
+      toast({
+        title: "Could not refresh recommendations",
+        description: error instanceof Error ? error.message : "Please try again in a moment.",
+      });
+    }
   };
 
   // Sync preferences with global womenMode
   useEffect(() => {
     setPreferences(prev => ({ ...prev, womenMode }));
     if (context && !showSurvey) {
-      recalculateRecommendations(context, { ...preferences, womenMode });
+      void recalculateRecommendations(context, { ...preferences, womenMode });
     }
   }, [womenMode, searchQuery]);
 
@@ -82,38 +114,51 @@ export default function Index() {
     setPreferences(updatedPrefs);
     setShowSurvey(false);
     if (context) {
-      recalculateRecommendations(context, updatedPrefs);
+      void recalculateRecommendations(context, updatedPrefs);
     }
   };
 
   useEffect(() => {
     async function init() {
-      const detectedContext = await detectContext();
-      setContext(detectedContext);
-      const initialPrefs = { ...preferences, womenMode };
-      recalculateRecommendations(detectedContext, initialPrefs);
-      const initialRecs = getRecommendations(detectedContext, initialPrefs);
-      setIsLoading(false);
+      setIsLoading(true);
+      try {
+        const detectedContext = await detectContext(searchQuery);
+        setContext(detectedContext);
+        const initialPrefs = { ...preferences, womenMode };
+        const initialRecs = await getRecommendations(detectedContext, initialPrefs);
+        const filteredInitialRecs = applyUserFilters(initialRecs, initialPrefs, searchQuery);
+        setRecommendations(filteredInitialRecs);
+        setWomenSafetyDashboard(getWomenSafetyDashboard(filteredInitialRecs));
 
-      // Simulate location notification
-      const veryClosePlace = initialRecs.find(p => parseFloat(p.distance) <= 0.2);
-      if (veryClosePlace) {
-        setTimeout(() => {
-          toast({
-            title: "Nearby Discovery! 📍",
-            description: `${veryClosePlace.name} is just ${veryClosePlace.distance} away. Want to check it out?`,
-            action: <button className="bg-primary text-primary-foreground px-3 py-1 rounded-md text-xs font-bold">Show Path</button>
-          });
-        }, 2000);
+        const veryClosePlace = filteredInitialRecs.find((p) => parseFloat(p.distance) <= 0.2);
+        if (veryClosePlace) {
+          setTimeout(() => {
+            toast({
+              title: "Nearby Discovery! 📍",
+              description: `${veryClosePlace.name} is just ${veryClosePlace.distance} away. Want to check it out?`,
+              action: <button className="bg-primary text-primary-foreground px-3 py-1 rounded-md text-xs font-bold">Show Path</button>,
+            });
+          }, 2000);
+        }
+      } catch (error) {
+        toast({
+          title: "Live data unavailable",
+          description:
+            error instanceof Error
+              ? error.message
+              : "We could not load nearby places right now.",
+        });
+      } finally {
+        setIsLoading(false);
       }
     }
-    init();
-  }, []);
+    void init();
+  }, [searchQuery]);
 
   useEffect(() => {
     if (!context) return;
     const unsubscribe = onWomenSafetyFeedbackChange(() => {
-      recalculateRecommendations(context, preferences);
+      void recalculateRecommendations(context, preferences);
     });
     return unsubscribe;
   }, [context, preferences, searchQuery]);
@@ -125,9 +170,23 @@ export default function Index() {
         : [...prev.categories, catId];
       const newPrefs = { ...prev, categories: newCats };
       if (context) {
-        recalculateRecommendations(context, newPrefs);
+        void recalculateRecommendations(context, newPrefs);
       }
       return newPrefs;
+    });
+  };
+
+  const setMood = (mood: UserPreferences["mood"]) => {
+    setPreferences(prev => {
+      const newPrefs = { ...prev, mood };
+      if (context) {
+        void recalculateRecommendations(context, newPrefs);
+      }
+      return newPrefs;
+    });
+    toast({
+      title: `Vibe set to ${mood}`,
+      description: "Updating recommendations for your mood.",
     });
   };
 
@@ -135,7 +194,7 @@ export default function Index() {
     setPreferences(prev => {
       const newPrefs = { ...prev, costMax: level };
       if (context) {
-        recalculateRecommendations(context, newPrefs);
+        void recalculateRecommendations(context, newPrefs);
       }
       return newPrefs;
     });
@@ -143,10 +202,35 @@ export default function Index() {
 
   const handleFeedback = (id: string, type: 'like' | 'dislike', isSafetyFeedback: boolean) => {
     if (isSafetyFeedback) {
+      setRecommendations((prev) => {
+        const updated = prev.map((place) => {
+          if (place.id !== id) return place;
+          const current = place as Place & {
+            positiveFeedbackCount?: number;
+            negativeFeedbackCount?: number;
+          };
+          const positiveFeedbackCount = current.positiveFeedbackCount ?? 0;
+          const negativeFeedbackCount = current.negativeFeedbackCount ?? 0;
+          const nextPositive = type === "like" ? positiveFeedbackCount + 1 : positiveFeedbackCount;
+          const nextNegative = type === "dislike" ? negativeFeedbackCount + 1 : negativeFeedbackCount;
+          const delta = (nextPositive - nextNegative) * 0.35;
+          const adjustedSafety = Math.max(1, Math.min(10, Number((place.safetyScore + delta).toFixed(1))));
+
+          return {
+            ...place,
+            safetyScore: adjustedSafety,
+            isSafeForWomen: adjustedSafety >= 7,
+            positiveFeedbackCount: nextPositive,
+            negativeFeedbackCount: nextNegative,
+          };
+        });
+        setWomenSafetyDashboard(getWomenSafetyDashboard(updated));
+        return updated;
+      });
       submitSafetyFeedback(id, type);
       toast({
-        title: "Safety feedback captured",
-        description: "Safety score was updated and reflected on your dashboard.",
+        title: "Safety rating submitted",
+        description: "Women safety score was updated in real time.",
       });
       return;
     }
@@ -186,11 +270,11 @@ export default function Index() {
                 <Sparkles size={16} />
                 AI-Powered Recommender
               </div>
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">
-                Hey Aashika, we think you'll love these spots.
+              <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight">
+                Discover the <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">perfect vibe</span> near you.
               </h1>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                We've analyzed the weather, time, and your past favorites to find the perfect places for your current vibe.
+              <p className="text-xl text-muted-foreground leading-relaxed max-w-xl">
+                Real-time recommendations for food, gigs, and events, tailored to your mood, budget, and safety.
               </p>
 
               <div className="flex flex-wrap gap-4 pt-2">
@@ -210,6 +294,28 @@ export default function Index() {
                   <Filter size={18} />
                   Context: <span className="text-foreground">{context?.intent}</span>
                 </div>
+                <div className="flex items-center gap-2 px-6 py-3 rounded-full bg-background border border-border text-muted-foreground font-medium">
+                  Location:{" "}
+                  <span className={cn("text-foreground", context?.location.source === 'default' && "text-amber-600 font-bold")}>
+                    {context?.location.name ?? "Unknown"} ({locationSourceLabel(context?.location.source)})
+                  </span>
+                  {context?.location.source === 'default' && (
+                    <button 
+                      onClick={() => {
+                        const newLoc = window.prompt("Enter City Name (e.g. London, Navi Mumbai):");
+                        if (newLoc) {
+                          const next = new URLSearchParams(searchParams);
+                          next.set("q", newLoc);
+                          navigate(`/?${next.toString()}`);
+                          toast({ title: "Location updated", description: `Searching in ${newLoc}...` });
+                        }
+                      }}
+                      className="ml-2 text-xs text-primary hover:underline"
+                    >
+                      Change
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -225,6 +331,29 @@ export default function Index() {
             </div>
           </div>
         </section>
+
+        {/* Quick Mood Switcher */}
+        <section className="space-y-4">
+          <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-widest px-1">What's the vibe today?</h2>
+          <div className="flex flex-wrap gap-4">
+            {MOODS.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setMood(m.id as UserPreferences["mood"])}
+                className={cn(
+                  "flex items-center gap-3 px-6 py-4 rounded-[2rem] font-bold transition-all border-2",
+                  preferences.mood === m.id
+                    ? "bg-primary border-primary text-primary-foreground shadow-xl shadow-primary/20 scale-105"
+                    : "bg-background/50 backdrop-blur-sm border-border hover:border-primary/40 hover:bg-primary/5"
+                )}
+              >
+                <span className="text-xl">{m.icon}</span>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
 
         {/* Categories & Cost Filters */}
         <section className="flex flex-col gap-6">

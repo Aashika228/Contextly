@@ -1,7 +1,7 @@
 import Layout from "@/components/layout/Layout";
 import { useEffect, useState } from "react";
-import { Place, UserContext } from "@shared/api";
-import { detectContext, getPlaceById } from "@/lib/recommender";
+import { Place, UserContext, UserPreferences } from "@shared/api";
+import { detectContext, getPlaceById, getRecommendations } from "@/lib/recommender";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { addPlaceToHistory } from "@/lib/history";
 import { ArrowLeft, MapPin, Shield, Star, Wallet } from "lucide-react";
@@ -21,12 +21,27 @@ export default function PlaceDetails() {
   }, []);
 
   useEffect(() => {
-    if (!placeId) return;
-    const found = getPlaceById(placeId);
-    setPlace(found);
-    if (found) {
-      addPlaceToHistory(found.id, found.name);
+    async function loadPlace() {
+      if (!placeId) return;
+      let found = await getPlaceById(placeId);
+      if (!found) {
+        const liveContext = await detectContext();
+        const broadPrefs: UserPreferences = {
+          categories: [],
+          cuisines: [],
+          costMax: 4,
+          womenMode: false,
+          history: [],
+        };
+        await getRecommendations(liveContext, broadPrefs);
+        found = await getPlaceById(placeId);
+      }
+      setPlace(found);
+      if (found) {
+        addPlaceToHistory(found.id, found.name);
+      }
     }
+    void loadPlace();
   }, [placeId]);
 
   if (!place) {
