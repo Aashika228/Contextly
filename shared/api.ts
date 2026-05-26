@@ -77,3 +77,40 @@ export interface RecommendationQuery {
   cuisines?: string[];
   mood?: UserPreferences["mood"];
 }
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatRequest {
+  messages: ChatMessage[];
+  context?: UserContext;
+}
+
+export interface ChatAction {
+  type: "search" | "filter";
+  categories?: string[];
+  mood?: UserPreferences["mood"];
+  query?: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  action?: ChatAction;
+}
+
+export interface LiveEvent {
+  id: string;
+  title: string;
+  category: "concert" | "sports" | "festival" | "theatre" | "arts" | "community" | "food" | "other";
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM or "TBD"
+  venueName: string;
+  venueAddress: string;
+  description: string;
+  imageUrl: string;
+  price: string; // "Free" | "₹200 – ₹500" | "Check website"
+  ticketUrl?: string;
+  source: "rapidapi" | "ticketmaster" | "generated";
+}

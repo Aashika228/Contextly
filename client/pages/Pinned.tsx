@@ -1,32 +1,37 @@
 import Layout from "@/components/layout/Layout";
 import PlaceCard from "@/components/places/PlaceCard";
-import { getRecommendations, detectContext } from "@/lib/recommender";
-import { useEffect, useState } from "react";
-import { Place, UserContext } from "@shared/api";
 import { Heart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Place, UserContext } from "@shared/api";
+import { detectContext } from "@/lib/recommender";
+import { getPinnedPlaces, onPinnedPlacesChange } from "@/lib/pinned";
+import { addPlaceToHistory } from "@/lib/history";
 
 export default function Pinned() {
   const navigate = useNavigate();
-  const [pinnedPlaces, setPinnedPlaces] = useState<Place[]>([]);
   const [context, setContext] = useState<UserContext | undefined>();
+  const [pinnedPlaces, setPinnedPlaces] = useState<Place[]>([]);
 
   useEffect(() => {
     async function init() {
       const detectedContext = await detectContext();
       setContext(detectedContext);
-      const all = await getRecommendations(detectedContext, {
-        categories: [],
-        cuisines: [],
-        costMax: 4,
-        womenMode: false,
-        history: [],
-      });
-      // For demo, we'll mark a few as pinned
-      setPinnedPlaces(all.slice(0, 2).map(p => ({ ...p, isPinned: true })));
     }
-    void init();
+    init();
   }, []);
+
+  useEffect(() => {
+    const refresh = () => setPinnedPlaces(getPinnedPlaces());
+    refresh();
+    return onPinnedPlacesChange(refresh);
+  }, []);
+
+  const handleViewDetails = (id: string) => {
+    const place = pinnedPlaces.find(p => p.id === id);
+    if (place) addPlaceToHistory(place.id, place.name);
+    navigate(`/places/${id}`);
+  };
 
   return (
     <Layout context={context}>
@@ -37,19 +42,19 @@ export default function Pinned() {
             <h1 className="text-3xl font-bold tracking-tight">Your Pinned Places</h1>
           </div>
           <p className="text-muted-foreground max-w-xl">
-            A list of places you're planning to visit. We'll notify you when your preferences are met for these spots.
+            A list of places you've pinned. We'll notify you when your preferences are met for these spots.
           </p>
         </div>
 
         {pinnedPlaces.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {pinnedPlaces.map(place => (
-              <PlaceCard 
-                key={place.id} 
-                place={place} 
-                onFeedback={() => {}} 
-                onPin={(id) => setPinnedPlaces(prev => prev.filter(p => p.id !== id))} 
-                onViewDetails={(id) => navigate(`/places/${id}`)}
+            {pinnedPlaces.map((place) => (
+              <PlaceCard
+                key={place.id}
+                place={place}
+                onFeedback={() => {}}
+                onPin={() => {}}
+                onViewDetails={handleViewDetails}
               />
             ))}
           </div>

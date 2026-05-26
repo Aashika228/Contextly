@@ -1,3 +1,5 @@
+import { Place } from "@shared/api";
+
 const HISTORY_KEY = "place_view_history_v1";
 const HISTORY_CHANGE_EVENT = "place-history-updated";
 const MAX_ITEMS = 50;
@@ -7,6 +9,7 @@ export interface PlaceViewHistoryItem {
   placeName: string;
   viewedAt: string;
   type: "Visit";
+  place?: Place;
 }
 
 function readHistory(): PlaceViewHistoryItem[] {
@@ -27,7 +30,7 @@ function writeHistory(nextHistory: PlaceViewHistoryItem[]) {
   window.dispatchEvent(new CustomEvent(HISTORY_CHANGE_EVENT));
 }
 
-export function addPlaceToHistory(placeId: string, placeName: string) {
+export function addPlaceToHistory(placeId: string, placeName: string, place?: Place) {
   const current = readHistory();
   const deduped = current.filter((item) => item.placeId !== placeId);
   const next: PlaceViewHistoryItem[] = [
@@ -36,6 +39,7 @@ export function addPlaceToHistory(placeId: string, placeName: string) {
       placeName,
       viewedAt: new Date().toISOString(),
       type: "Visit" as const,
+      place,
     },
     ...deduped,
   ].slice(0, MAX_ITEMS);
@@ -44,6 +48,11 @@ export function addPlaceToHistory(placeId: string, placeName: string) {
 
 export function getPlaceHistory() {
   return readHistory();
+}
+
+export function getPlaceFromHistory(placeId: string): Place | undefined {
+  const item = readHistory().find((i) => i.placeId === placeId);
+  return item?.place;
 }
 
 export function onPlaceHistoryChange(callback: () => void) {

@@ -3,6 +3,8 @@ import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { handleContext, handleRecommendations, handleGeocode } from "./routes/recommendations";
+import { handleEvents } from "./routes/events";
+import { handleChat, handleListModels } from "./routes/chat";
 
 export function createServer() {
   const app = express();
@@ -22,6 +24,9 @@ export function createServer() {
   app.get("/api/context", handleContext);
   app.get("/api/geocode", handleGeocode);
   app.post("/api/recommendations", handleRecommendations);
+  app.get("/api/events", handleEvents);
+  app.post("/api/chat", handleChat);
+  app.get("/api/gemini-models", handleListModels);
 
   return app;
 }

@@ -2,28 +2,45 @@ import { Place } from "@shared/api";
 import { Star, MapPin, Shield, ThumbsUp, ThumbsDown, Heart, Info, Calendar, Music, Trees, Mountain } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { isPlacePinned, togglePin } from "@/lib/pinned";
+import { getGeneralVote, saveGeneralVote, getSafetyVote, saveSafetyVote } from "@/lib/feedback";
 
 interface PlaceCardProps {
   place: Place;
   onFeedback: (id: string, type: 'like' | 'dislike', isSafetyFeedback: boolean) => void;
-  onPin: (id: string) => void;
+  onPin: (id: string, isNowPinned: boolean) => void;
   onViewDetails: (id: string) => void;
 }
 
 export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: PlaceCardProps) {
-  const [isLiked, setIsLiked] = useState<boolean | null>(null);
-  const [isPinned, setIsPinned] = useState(place.isPinned);
+  const [isLiked, setIsLiked] = useState<boolean | null>(() => {
+    const v = getGeneralVote(place.id);
+    if (v === "like") return true;
+    if (v === "dislike") return false;
+    return null;
+  });
+  const [mySafetyVote, setMySafetyVote] = useState<"like" | "dislike" | null>(() => getSafetyVote(place.id));
+  const [isPinned, setIsPinned] = useState(() => isPlacePinned(place.id));
   const positiveFeedbackCount = (place as Place & { positiveFeedbackCount?: number }).positiveFeedbackCount ?? 0;
   const negativeFeedbackCount = (place as Place & { negativeFeedbackCount?: number }).negativeFeedbackCount ?? 0;
 
   const handleFeedback = (type: 'like' | 'dislike') => {
     setIsLiked(type === 'like');
+    saveGeneralVote(place.id, type);
     onFeedback(place.id, type, false);
   };
 
+  const handleSafetyFeedback = (type: 'like' | 'dislike') => {
+    if (mySafetyVote === type) return; // already voted this way
+    setMySafetyVote(type);
+    saveSafetyVote(place.id, type);
+    onFeedback(place.id, type, true);
+  };
+
   const handlePin = () => {
-    setIsPinned(!isPinned);
-    onPin(place.id);
+    const nowPinned = togglePin(place);
+    setIsPinned(nowPinned);
+    onPin(place.id, nowPinned);
   };
 
   return (
@@ -93,7 +110,7 @@ export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: P
           </div>
           <div className="w-1 h-1 rounded-full bg-muted-foreground/30" />
           <div className="font-medium text-primary/80">
-            {"$".repeat(place.costLevel)}
+            {"₹".repeat(place.costLevel)}
           </div>
           <div className="w-1 h-1 rounded-full bg-muted-foreground/30" />
           <div className="font-medium text-women">
@@ -133,46 +150,56 @@ export default function PlaceCard({ place, onFeedback, onPin, onViewDetails }: P
             )}
             <div className="mt-2 flex gap-2">
               <button
-                onClick={() => onFeedback(place.id, "like", true)}
-                className="flex-1 rounded-lg border bg-women/10 px-3 py-1.5 text-xs font-bold text-women hover:bg-women/20"
+                onClick={() => handleSafetyFeedback("like")}
+                className={cn(
+                  "flex-1 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all",
+                  mySafetyVote === "like"
+                    ? "bg-women border-women text-white"
+                    : "bg-women/10 hover:bg-women/20 text-women"
+                )}
               >
-                Mark Safe
+                {mySafetyVote === "like" ? "✓ Marked Safe" : "Mark Safe"}
               </button>
               <button
-                onClick={() => onFeedback(place.id, "dislike", true)}
-                className="flex-1 rounded-lg border bg-destructive/10 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/20"
+                onClick={() => handleSafetyFeedback("dislike")}
+                className={cn(
+                  "flex-1 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all",
+                  mySafetyVote === "dislike"
+                    ? "bg-destructive border-destructive text-destructive-foreground"
+                    : "bg-destructive/10 hover:bg-destructive/20 text-destructive"
+                )}
               >
-                Mark Unsafe
+                {mySafetyVote === "dislike" ? "✓ Marked Unsafe" : "Mark Unsafe"}
               </button>
             </div>
           </div>
           <div className="flex items-center justify-between gap-3">
-          <div className="flex gap-2">
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleFeedback('like')}
+                className={cn(
+                  "p-2 rounded-xl border transition-all",
+                  isLiked === true ? "bg-accent border-accent text-accent-foreground" : "hover:bg-accent/10 bg-transparent text-muted-foreground hover:text-accent"
+                )}
+              >
+                <ThumbsUp size={18} />
+              </button>
+              <button
+                onClick={() => handleFeedback('dislike')}
+                className={cn(
+                  "p-2 rounded-xl border transition-all",
+                  isLiked === false ? "bg-destructive border-destructive text-destructive-foreground" : "hover:bg-destructive/10 bg-transparent text-muted-foreground hover:text-destructive"
+                )}
+              >
+                <ThumbsDown size={18} />
+              </button>
+            </div>
             <button
-              onClick={() => handleFeedback('like')}
-              className={cn(
-                "p-2 rounded-xl border transition-all",
-                isLiked === true ? "bg-accent border-accent text-accent-foreground" : "hover:bg-accent/10 bg-transparent text-muted-foreground hover:text-accent"
-              )}
+              onClick={() => onViewDetails(place.id)}
+              className="flex-1 bg-primary text-primary-foreground font-semibold py-2 rounded-xl hover:bg-primary/90 transition-all text-sm shadow-md hover:shadow-lg"
             >
-              <ThumbsUp size={18} />
+              View Details
             </button>
-            <button
-              onClick={() => handleFeedback('dislike')}
-              className={cn(
-                "p-2 rounded-xl border transition-all",
-                isLiked === false ? "bg-destructive border-destructive text-destructive-foreground" : "hover:bg-destructive/10 bg-transparent text-muted-foreground hover:text-destructive"
-              )}
-            >
-              <ThumbsDown size={18} />
-            </button>
-          </div>
-          <button
-            onClick={() => onViewDetails(place.id)}
-            className="flex-1 bg-primary text-primary-foreground font-semibold py-2 rounded-xl hover:bg-primary/90 transition-all text-sm shadow-md hover:shadow-lg"
-          >
-            View Details
-          </button>
           </div>
         </div>
       </div>

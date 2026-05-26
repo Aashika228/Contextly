@@ -142,7 +142,7 @@ export default function Survey({ onComplete }: SurveyProps) {
                         : "bg-background border-border text-muted-foreground hover:border-accent/50"
                     )}
                   >
-                    <span className="text-2xl font-black">{"$".repeat(level)}</span>
+                    <span className="text-2xl font-black">{"₹".repeat(level)}</span>
                     <span className="text-xs font-bold uppercase tracking-wider opacity-70">
                       {level === 1 ? "Cheap" : level === 2 ? "Fair" : level === 3 ? "Fancy" : "Elite"}
                     </span>

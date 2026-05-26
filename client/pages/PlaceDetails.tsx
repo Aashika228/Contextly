@@ -3,14 +3,17 @@ import { useEffect, useState } from "react";
 import { Place, UserContext, UserPreferences } from "@shared/api";
 import { detectContext, getPlaceById, getRecommendations } from "@/lib/recommender";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { addPlaceToHistory } from "@/lib/history";
-import { ArrowLeft, MapPin, Shield, Star, Wallet } from "lucide-react";
+import { addPlaceToHistory, getPlaceFromHistory } from "@/lib/history";
+import { ArrowLeft, MapPin, Shield, Star, Wallet, Heart } from "lucide-react";
+import { isPlacePinned, togglePin, onPinnedPlacesChange } from "@/lib/pinned";
+import { cn } from "@/lib/utils";
 
 export default function PlaceDetails() {
   const { placeId } = useParams();
   const navigate = useNavigate();
   const [context, setContext] = useState<UserContext | undefined>();
   const [place, setPlace] = useState<Place | undefined>();
+  const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -25,6 +28,9 @@ export default function PlaceDetails() {
       if (!placeId) return;
       let found = await getPlaceById(placeId);
       if (!found) {
+        found = getPlaceFromHistory(placeId);
+      }
+      if (!found) {
         const liveContext = await detectContext();
         const broadPrefs: UserPreferences = {
           categories: [],
@@ -35,14 +41,30 @@ export default function PlaceDetails() {
         };
         await getRecommendations(liveContext, broadPrefs);
         found = await getPlaceById(placeId);
+        if (!found) {
+          found = getPlaceFromHistory(placeId);
+        }
       }
       setPlace(found);
+      setPinned(found ? isPlacePinned(found.id) : false);
       if (found) {
-        addPlaceToHistory(found.id, found.name);
+        addPlaceToHistory(found.id, found.name, found);
       }
     }
     void loadPlace();
   }, [placeId]);
+
+  useEffect(() => {
+    return onPinnedPlacesChange(() => {
+      if (place) setPinned(isPlacePinned(place.id));
+    });
+  }, [place]);
+
+  const handlePin = () => {
+    if (!place) return;
+    const nowPinned = togglePin(place);
+    setPinned(nowPinned);
+  };
 
   if (!place) {
     return (
@@ -71,9 +93,23 @@ export default function PlaceDetails() {
             <ArrowLeft size={16} />
             Back
           </button>
-          <Link to="/history" className="text-primary font-semibold hover:underline">
-            View history
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handlePin}
+              className={cn(
+                "inline-flex items-center gap-2 px-5 py-2 rounded-xl font-semibold transition-all",
+                pinned
+                  ? "bg-red-500 text-white shadow-lg shadow-red-500/30"
+                  : "border hover:bg-muted/30"
+              )}
+            >
+              <Heart size={16} fill={pinned ? "currentColor" : "none"} />
+              {pinned ? "Pinned" : "Pin"}
+            </button>
+            <Link to="/history" className="text-primary font-semibold hover:underline">
+              View history
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -106,7 +142,7 @@ export default function PlaceDetails() {
                 <div className="text-xs uppercase font-semibold text-muted-foreground mb-1">Budget</div>
                 <div className="flex items-center gap-2 font-bold text-lg">
                   <Wallet size={16} className="text-primary" />
-                  {"$".repeat(place.costLevel)}
+                  {"₹".repeat(place.costLevel)}
                 </div>
               </div>
               <div className="rounded-2xl border p-4 bg-card">

@@ -4,7 +4,7 @@ import PlaceCard from "@/components/places/PlaceCard";
 import Survey from "@/components/Survey";
 import { detectContext, getRecommendations } from "@/lib/recommender";
 import { Place, UserContext, UserPreferences } from "@shared/api";
-import { Shield, Sparkles, Filter, X, DollarSign, Activity, MessageSquareWarning } from "lucide-react";
+import { Shield, Sparkles, Filter, X, Wallet, Activity, MessageSquareWarning } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/context/ThemeContext";
@@ -14,6 +14,7 @@ import {
   submitSafetyFeedback,
 } from "@/lib/womenSafety";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { addPlaceToHistory } from "@/lib/history";
 
 const CATEGORIES = [
   { id: "restaurant", label: "Dining" },
@@ -88,7 +89,9 @@ export default function Index() {
   const recalculateRecommendations = async (detectedContext: UserContext, nextPreferences: UserPreferences) => {
     try {
       const nextRecommendations = await getRecommendations(detectedContext, nextPreferences);
-      const filteredRecommendations = applyUserFilters(nextRecommendations, nextPreferences, searchQuery);
+      // Don't filter by searchQuery if it was used for geocoding the location
+      const filterQuery = detectedContext.location.source === "gps" ? "" : searchQuery;
+      const filteredRecommendations = applyUserFilters(nextRecommendations, nextPreferences, filterQuery);
       setRecommendations(filteredRecommendations);
       setWomenSafetyDashboard(getWomenSafetyDashboard(filteredRecommendations));
     } catch (error) {
@@ -126,7 +129,9 @@ export default function Index() {
         setContext(detectedContext);
         const initialPrefs = { ...preferences, womenMode };
         const initialRecs = await getRecommendations(detectedContext, initialPrefs);
-        const filteredInitialRecs = applyUserFilters(initialRecs, initialPrefs, searchQuery);
+        // Don't filter by searchQuery if it was used for geocoding the location
+        const filterQuery = detectedContext.location.source === "gps" ? "" : searchQuery;
+        const filteredInitialRecs = applyUserFilters(initialRecs, initialPrefs, filterQuery);
         setRecommendations(filteredInitialRecs);
         setWomenSafetyDashboard(getWomenSafetyDashboard(filteredInitialRecs));
 
@@ -237,12 +242,20 @@ export default function Index() {
     console.log(`General feedback for ${id}: ${type}`);
   };
 
-  const handlePin = (id: string) => {
-    console.log(`Pinning ${id}`);
-    setRecommendations(prev => prev.map(p => p.id === id ? { ...p, isPinned: !p.isPinned } : p));
+  const handlePin = (id: string, isNowPinned: boolean) => {
+    setRecommendations(prev => prev.map(p => p.id === id ? { ...p, isPinned: isNowPinned } : p));
+    const place = recommendations.find(p => p.id === id);
+    toast({
+      title: isNowPinned ? "Pinned!" : "Unpinned",
+      description: isNowPinned
+        ? `${place?.name ?? "Place"} saved to your Pinned tab.`
+        : `${place?.name ?? "Place"} removed from pins.`,
+    });
   };
 
   const handleViewDetails = (id: string) => {
+    const place = recommendations.find(p => p.id === id);
+    if (place) addPlaceToHistory(place.id, place.name);
     navigate(`/places/${id}`);
   };
 
@@ -261,38 +274,42 @@ export default function Index() {
     <>
       {showSurvey && <Survey onComplete={handleSurveyComplete} />}
       <Layout context={context}>
-        <div className="space-y-10 pb-20">
+        <div className="space-y-12 pb-20">
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-primary/5 border border-primary/10 rounded-[2.5rem] p-8 md:p-12">
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-6 max-w-2xl">
-              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-bold">
-                <Sparkles size={16} />
-                AI-Powered Recommender
+        <section className="relative overflow-hidden glass rounded-[3rem] p-8 md:p-16">
+          {/* Animated Background blobs */}
+          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-br from-primary/10 to-accent/10 blur-[100px] animate-glow" />
+          <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-gradient-to-tr from-accent/5 to-primary/5 blur-[80px]" />
+          
+          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+            <div className="space-y-8 max-w-2xl text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-5 py-2.5 rounded-full text-sm font-black uppercase tracking-widest animate-in fade-in slide-in-from-top-4 duration-700">
+                <Sparkles size={16} className="animate-pulse" />
+                Next-Gen Discovery
               </div>
-              <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight">
-                Discover the <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">perfect vibe</span> near you.
+              <h1 className="text-5xl md:text-7xl font-black tracking-tight leading-[1.1] animate-in fade-in slide-in-from-left-8 duration-1000">
+                Your vibe, <span className="text-gradient">reimagined.</span>
               </h1>
-              <p className="text-xl text-muted-foreground leading-relaxed max-w-xl">
-                Real-time recommendations for food, gigs, and events, tailored to your mood, budget, and safety.
+              <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed max-w-xl animate-in fade-in slide-in-from-left-12 duration-1000">
+                Experience the city like never before with AI-curated recommendations tailored to your every mood.
               </p>
 
-              <div className="flex flex-wrap gap-4 pt-2">
+              <div className="flex flex-wrap gap-4 pt-4 justify-center lg:justify-start">
                 <button
                   onClick={toggleWomenMode}
                   className={cn(
-                    "flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all shadow-lg",
+                    "flex items-center gap-3 px-8 py-4 rounded-2xl font-black transition-all shadow-xl hover:scale-105 active:scale-95 group",
                     womenMode
-                      ? "bg-women text-women-foreground scale-105"
-                      : "bg-background border-2 border-primary text-primary hover:bg-primary/5"
+                      ? "bg-women text-women-foreground shadow-women/20"
+                      : "glass text-primary hover:bg-primary/5"
                   )}
                 >
-                  <Shield size={20} />
+                  <Shield size={22} className={cn(womenMode && "animate-pulse")} />
                   Women Mode: {womenMode ? "Active" : "Off"}
                 </button>
-                <div className="flex items-center gap-2 px-6 py-3 rounded-full bg-background border border-border text-muted-foreground font-medium">
-                  <Filter size={18} />
-                  Context: <span className="text-foreground">{context?.intent}</span>
+                <div className="flex items-center gap-3 px-8 py-4 rounded-2xl glass text-muted-foreground font-bold border-white/5">
+                  <Filter size={20} className="text-primary" />
+                  Context: <span className="text-foreground">{context?.intent || "General Discovery"}</span>
                 </div>
                 <div className="flex items-center gap-2 px-6 py-3 rounded-full bg-background border border-border text-muted-foreground font-medium">
                   Location:{" "}
@@ -333,21 +350,24 @@ export default function Index() {
         </section>
 
         {/* Quick Mood Switcher */}
-        <section className="space-y-4">
-          <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-widest px-1">What's the vibe today?</h2>
+        <section className="space-y-6">
+          <div className="flex items-center gap-3 px-1">
+            <Activity size={18} className="text-primary" />
+            <h2 className="text-sm font-black text-muted-foreground uppercase tracking-[0.2em]">What's the vibe today?</h2>
+          </div>
           <div className="flex flex-wrap gap-4">
             {MOODS.map((m) => (
               <button
                 key={m.id}
                 onClick={() => setMood(m.id as UserPreferences["mood"])}
                 className={cn(
-                  "flex items-center gap-3 px-6 py-4 rounded-[2rem] font-bold transition-all border-2",
+                  "flex items-center gap-4 px-8 py-5 rounded-3xl font-black transition-all border border-transparent shadow-sm",
                   preferences.mood === m.id
-                    ? "bg-primary border-primary text-primary-foreground shadow-xl shadow-primary/20 scale-105"
-                    : "bg-background/50 backdrop-blur-sm border-border hover:border-primary/40 hover:bg-primary/5"
+                    ? "bg-primary text-primary-foreground shadow-xl shadow-primary/30 scale-105 border-white/20"
+                    : "glass hover:border-primary/30 hover:scale-105 active:scale-95 text-muted-foreground hover:text-foreground"
                 )}
               >
-                <span className="text-xl">{m.icon}</span>
+                <span className="text-2xl filter drop-shadow-md">{m.icon}</span>
                 {m.label}
               </button>
             ))}
@@ -356,7 +376,7 @@ export default function Index() {
 
 
         {/* Categories & Cost Filters */}
-        <section className="flex flex-col gap-6">
+        <section className="flex flex-col gap-8">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="flex flex-wrap gap-3">
               {CATEGORIES.map((cat) => (
@@ -364,10 +384,10 @@ export default function Index() {
                   key={cat.id}
                   onClick={() => toggleCategory(cat.id)}
                   className={cn(
-                    "px-6 py-2.5 rounded-2xl text-sm font-bold transition-all border-2",
+                    "px-7 py-3 rounded-2xl text-sm font-black transition-all border border-transparent",
                     preferences.categories.includes(cat.id)
-                      ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/20"
-                      : "bg-background border-border text-muted-foreground hover:border-primary/50 hover:text-primary"
+                      ? "bg-accent text-accent-foreground shadow-lg shadow-accent/20"
+                      : "glass text-muted-foreground hover:text-foreground hover:border-primary/30"
                   )}
                 >
                   {cat.label}
@@ -375,16 +395,16 @@ export default function Index() {
               ))}
             </div>
 
-            <div className="flex items-center gap-4 text-sm font-bold text-muted-foreground bg-muted/30 px-4 py-2 rounded-2xl border">
-              {recommendations.length} Results found
-              <div className="w-px h-4 bg-muted-foreground/30" />
-              <span className="text-primary uppercase tracking-wider text-[10px]">Optimized for vibe</span>
+            <div className="flex items-center gap-4 text-[11px] font-black text-muted-foreground glass px-5 py-2.5 rounded-2xl border-white/5 uppercase tracking-widest">
+              <span className="text-primary">{recommendations.length}</span> Results
+              <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
+              <span>Vibe Optimized</span>
             </div>
           </div>
 
           <div className="flex items-center gap-4 p-2 bg-muted/20 rounded-3xl w-fit border border-border/50">
             <div className="flex items-center gap-2 px-4 text-xs font-bold text-muted-foreground uppercase tracking-widest">
-              <DollarSign size={14} />
+              <Wallet size={14} />
               Budget
             </div>
             <div className="flex gap-2">
@@ -399,7 +419,7 @@ export default function Index() {
                       : "bg-background text-muted-foreground hover:text-primary"
                   )}
                 >
-                  {"$".repeat(level)}
+                  {"₹".repeat(level)}
                 </button>
               ))}
             </div>
@@ -408,29 +428,37 @@ export default function Index() {
 
         {/* Recommendations Grid */}
         {womenMode && (
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-3xl border bg-card p-5">
-              <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium mb-2">
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="glass-card p-6 border-women/10">
+              <div className="flex items-center gap-3 text-women font-black text-xs uppercase tracking-widest mb-3">
                 <Shield size={16} />
-                Safe Places
+                Safety Quotient
               </div>
-              <p className="text-3xl font-black">
-                {womenSafetyDashboard.safeCount}/{womenSafetyDashboard.totalCount}
+              <p className="text-4xl font-black tracking-tighter">
+                {womenSafetyDashboard.safeCount}<span className="text-muted-foreground/40 text-2xl mx-1">/</span>{womenSafetyDashboard.totalCount}
               </p>
+              <p className="text-[10px] text-muted-foreground font-bold mt-2 uppercase tracking-wider">Trusted Safe Locations</p>
             </div>
-            <div className="rounded-3xl border bg-card p-5">
-              <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium mb-2">
+            <div className="glass-card p-6 border-primary/10">
+              <div className="flex items-center gap-3 text-primary font-black text-xs uppercase tracking-widest mb-3">
                 <Activity size={16} />
                 Avg Safety Score
               </div>
-              <p className="text-3xl font-black">{womenSafetyDashboard.avgSafetyScore}/10</p>
-            </div>
-            <div className="rounded-3xl border bg-card p-5">
-              <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium mb-2">
-                <MessageSquareWarning size={16} />
-                Safety Feedback Count
+              <p className="text-4xl font-black tracking-tighter">{womenSafetyDashboard.avgSafetyScore}<span className="text-muted-foreground/40 text-2xl mx-1">/</span>10</p>
+              <div className="w-full h-1.5 bg-muted/30 rounded-full mt-4 overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-primary to-accent transition-all duration-1000" 
+                  style={{ width: `${womenSafetyDashboard.avgSafetyScore * 10}%` }}
+                />
               </div>
-              <p className="text-3xl font-black">{womenSafetyDashboard.totalSafetyFeedback}</p>
+            </div>
+            <div className="glass-card p-6 border-accent/10">
+              <div className="flex items-center gap-3 text-accent font-black text-xs uppercase tracking-widest mb-3">
+                <MessageSquareWarning size={16} />
+                Community Reports
+              </div>
+              <p className="text-4xl font-black tracking-tighter">{womenSafetyDashboard.totalSafetyFeedback}</p>
+              <p className="text-[10px] text-muted-foreground font-bold mt-2 uppercase tracking-wider">Verified User Inputs</p>
             </div>
           </section>
         )}

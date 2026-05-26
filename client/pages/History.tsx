@@ -2,7 +2,7 @@ import Layout from "@/components/layout/Layout";
 import { useEffect, useState } from "react";
 import { UserContext } from "@shared/api";
 import { detectContext } from "@/lib/recommender";
-import { History as HistoryIcon, Clock, ChevronRight } from "lucide-react";
+import { History as HistoryIcon, Clock, ChevronRight, Star, MapPin } from "lucide-react";
 import { getPlaceHistory, onPlaceHistoryChange, PlaceViewHistoryItem } from "@/lib/history";
 import { useNavigate } from "react-router-dom";
 
@@ -63,15 +63,37 @@ export default function History() {
                 className="p-6 flex items-center justify-between hover:bg-muted/30 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
-                    <Clock size={20} />
-                  </div>
+                  {item.place?.imageUrl ? (
+                    <img
+                      src={item.place.imageUrl}
+                      alt={item.placeName}
+                      className="w-14 h-14 rounded-2xl object-cover border border-primary/10"
+                    />
+                  ) : (
+                    <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
+                      <Clock size={20} />
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{item.placeName}</h3>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                       <span className="bg-muted px-2 py-0.5 rounded-lg text-xs font-bold uppercase tracking-widest">{item.type}</span>
                       <span>•</span>
                       <span>{formatTimeAgo(item.viewedAt)}</span>
+                      {item.place && (
+                        <>
+                          <span>•</span>
+                          <span className="flex items-center gap-1">
+                            <Star size={12} className="text-amber-500" fill="currentColor" />
+                            {item.place.rating}
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1">
+                            <MapPin size={12} />
+                            {item.place.distance}
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

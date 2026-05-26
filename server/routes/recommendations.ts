@@ -2,9 +2,9 @@ import { RequestHandler } from "express";
 import { Place, RecommendationQuery, UserContext } from "@shared/api";
 
 const OVERPASS_URLS = [
-  "https://overpass.osm.ch/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
   "https://overpass-api.de/api/interpreter",
+  "https://overpass.osm.ch/api/interpreter",
   "https://overpass.nchc.org.tw/api/interpreter",
   "https://z.overpass-api.de/api/interpreter",
 ];
@@ -66,6 +66,16 @@ async function safeJson<T>(response: Response): Promise<T | null> {
   } catch {
     return null;
   }
+}
+
+// Deterministic spread: returns 0.0–3.9 based on a string seed (FNV-1a hash)
+function hashBase(seed: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return ((h >>> 0) % 40) / 10;
 }
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -142,43 +152,52 @@ function inferCost(tags: Record<string, string>): 1 | 2 | 3 | 4 {
   return 2;
 }
 
-function inferSafety(tags: Record<string, string>, category: Place["category"]): { score: number; factors: string[] } {
-  let score = 7.5;
+function inferSafety(tags: Record<string, string>, category: Place["category"], seed: string): { score: number; factors: string[] } {
+  // Base ranges from 4.5 to 8.4 deterministically per place
+  let score = 4.5 + hashBase(seed);
   const factors: string[] = ["Public visibility"];
   if (tags["opening_hours"]?.includes("24/7")) {
-    score += 0.4;
+    score += 0.5;
     factors.push("Open 24/7");
   }
   if (category === "bar") {
-    score -= 1.2;
+    score -= 1.8;
     factors.push("Late night crowd");
   }
-  if (category === "park") {
-    score -= 0.6;
+  if (category === "nature" || category === "park") {
+    score -= 0.8;
     factors.push("Isolated at night");
   }
-  if (tags["wheelchair"] === "yes") {
+  if (category === "cafe") {
+    score += 0.6;
+    factors.push("Family-friendly atmosphere");
+  }
+  if (category === "restaurant") {
     score += 0.3;
+    factors.push("Busy dining area");
+  }
+  if (tags["wheelchair"] === "yes") {
+    score += 0.4;
     factors.push("Accessible design");
   }
   if (tags["lit"] === "yes") {
-    score += 1.0;
+    score += 1.2;
     factors.push("Well-lit area");
   }
   if (tags["surveillance"] === "yes") {
-    score += 0.8;
+    score += 1.0;
     factors.push("CCTV monitoring");
   }
   if (tags["safety_level"] === "high") {
-    score += 1.0;
+    score += 1.2;
     factors.push("High security");
   }
   if (tags["security"] === "yes") {
-    score += 0.5;
+    score += 0.7;
     factors.push("Security present");
   }
   if (tags["operator"] && (tags["operator"].toLowerCase().includes("govt") || tags["operator"].toLowerCase().includes("municipal"))) {
-    score += 0.4;
+    score += 0.5;
     factors.push("Government managed");
   }
   return {
@@ -188,27 +207,40 @@ function inferSafety(tags: Record<string, string>, category: Place["category"]):
 }
 
 function inferGoogleSafety(place: GooglePlace, category: Place["category"]): { score: number; factors: string[] } {
-  let score = 7.5;
+  // Base ranges from 4.5 to 8.4 deterministically per place
+  let score = 4.5 + hashBase(place.place_id);
   const factors: string[] = ["Verified location"];
   if (place.opening_hours?.open_now === true) {
-    score += 0.4;
+    score += 0.5;
     factors.push("Currently open");
   }
   if (category === "bar") {
-    score -= 1;
+    score -= 1.8;
     factors.push("Alcohol focus");
   }
-  if (category === "park") {
-    score -= 0.4;
+  if (category === "nature" || category === "park") {
+    score -= 0.6;
     factors.push("Low night activity");
   }
+  if (category === "cafe") {
+    score += 0.6;
+    factors.push("Family-friendly atmosphere");
+  }
   if (typeof place.rating === "number" && place.rating >= 4.5) {
-    score += 0.7;
+    score += 0.8;
     factors.push("Highly rated");
   }
+  if (typeof place.rating === "number" && place.rating < 3.5) {
+    score -= 0.6;
+    factors.push("Low community rating");
+  }
   if ((place.user_ratings_total ?? 0) >= 300) {
-    score += 0.4;
+    score += 0.5;
     factors.push("Busy & populated");
+  }
+  if ((place.user_ratings_total ?? 0) < 20) {
+    score -= 0.4;
+    factors.push("Limited community data");
   }
   return {
     score: Math.max(1, Math.min(10, Number(score.toFixed(1)))),
@@ -367,44 +399,36 @@ out center tags 100;`;
 
   for (const endpoint of OVERPASS_URLS) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 7000); // 7s timeout per endpoint
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
     
     try {
       const url = `${endpoint}?data=${encodeURIComponent(query)}`;
       const response = await fetch(url, {
         headers: { 
-          "User-Agent": "ContextAwareRecommender/1.0 (Educational project; contact: info@example.com)",
+          "User-Agent": "ContextAwareRecommender/1.0",
           "Accept": "application/json"
         },
         signal: controller.signal,
       });
       
+      clearTimeout(timeoutId);
+
       const payload = await safeJson<{ elements?: OverpassElement[] }>(response);
       if (!response.ok) {
         console.warn(`Overpass endpoint ${endpoint} returned status ${response.status}`);
+        continue;
       }
+
       if (payload?.elements && payload.elements.length > 0) {
+        console.log(`Overpass endpoint ${endpoint} succeeded with ${payload.elements.length} elements.`);
         overpassCache.set(cacheKey, { data: payload.elements, timestamp: Date.now() });
         return payload.elements;
+      } else {
+        console.log(`Overpass endpoint ${endpoint} returned 0 elements.`);
       }
-      else console.log(`Overpass endpoint ${endpoint} returned 0 elements.`);
     } catch (err) {
       clearTimeout(timeoutId);
       console.warn(`Overpass endpoint ${endpoint} failed or timed out:`, err instanceof Error ? err.message : err);
-      
-      // Simpler query retry on failure
-      try {
-        const simpleQuery = `[out:json][timeout:15];node(around:3000,${lat},${lng})[amenity~"restaurant|cafe|bar"];out center tags 60;`;
-        const retryRes = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ data: simpleQuery }),
-        });
-        const retryPayload = await safeJson<{ elements?: OverpassElement[] }>(retryRes);
-        if (retryPayload?.elements && retryPayload.elements.length > 0) return retryPayload.elements;
-      } catch {
-        continue;
-      }
     }
   }
   return [];
@@ -482,7 +506,7 @@ async function fetchNominatimFallbackPlaces(query: RecommendationQuery, mood: st
           const lat = Number(item.lat);
           const lng = Number(item.lon);
           const distanceKm = haversineKm(query.lat, query.lng, lat, lng);
-          const safetyResult = inferSafety({}, term.category);
+          const safetyResult = inferSafety({}, term.category, `nominatim-${String(item.place_id)}`);
           return {
             id: `nominatim-${item.place_id}`,
             name: item.display_name.split(",")[0]?.trim() || item.display_name,
@@ -561,7 +585,7 @@ async function fetchWikipediaFallbackPlaces(query: RecommendationQuery, mood: st
     .map((item): Place | null => {
       const category = mapTitleToCategory(item.title);
       if (!category) return null;
-      const safetyResult = inferSafety({}, category);
+      const safetyResult = inferSafety({}, category, `wiki-${item.pageid}`);
       const distanceKm = Number((item.dist / 1000).toFixed(2));
       return {
         id: `wiki-${item.pageid}`,
@@ -791,7 +815,7 @@ export const handleRecommendations: RequestHandler = async (req, res) => {
         );
         if (duplicateGoogle) continue;
         const distanceKm = haversineKm(query.lat, query.lng, lat, lng);
-        const safetyResult = inferSafety(tags, category);
+        const safetyResult = inferSafety(tags, category, `osm-${item.type}-${item.id}`);
         const ratingAndReviews = inferRating(tags, distanceKm);
         const place: Place = {
           id: `osm-${item.type}-${item.id}`,
@@ -852,6 +876,7 @@ export const handleRecommendations: RequestHandler = async (req, res) => {
       }
     }
 
+    console.log(`Final response: returning ${mapped.length} places.`);
     res.json({ places: mapped });
   } catch (error) {
     console.error("Recommendations error:", error);
